@@ -59,7 +59,7 @@ export class Sound {
     const weak = 1 - breath, gasp = weak > 0.05 && burn ? 0.55 + 0.45 * Math.sign(Math.sin(t * 34) + 0.5 - weak) : 1
     set(this.roar.gain.gain, burn * 0.62 * breath * gasp, 0.03); set(this.roar.filter.frequency, 190 + 130 * breath)
     set(this.crackle.gain.gain, burn * 0.24 * gasp * (0.4 + 0.6 * breath), 0.03); set(this.crackle.filter.frequency, 800 + 500 * breath)
-    set(this.puff.gain.gain, Math.abs(side) * 0.55, 0.025)
+    set(this.puff.gain.gain, Math.abs(side) * 0.37, 0.025)
     const blow = clamp(Math.abs(wind) / 10, 0, 1)
     set(this.air.gain.gain, 0.04 + blow * 0.3 + clamp(speed / 16, 0, 1) * 0.22, 0.25); set(this.air.filter.frequency, 260 + 420 * blow + speed * 26, 0.3)
     set(this.whistle.gain.gain, blow * blow * 0.36, 0.4); set(this.whistle.filter.frequency, 560 + 420 * blow + 90 * Math.sin(t * 0.9) + 60 * Math.sin(t * 2.3), 0.2)
@@ -99,6 +99,6 @@ export class Sound {
     for (let i = 0; i < 6; i++) this.hit(330 - i * 24, 0.13, 0.2 * (1 - i / 7), 'triangle', 520 - i * 50, 0.18 + i * 0.12)
   }
   surprise() { for (let i = 0; i < 14; i++) this.hit(1300 + i * 130 + Math.random() * 90, 0.35, 0.06, 'sine', 1200 + i * 130, i * 0.05); this.swish(900, 4200, 1.1, 0.35, 2) }
-  swing(way: number) { this.swish(way > 0 ? 400 : 900, way > 0 ? 900 : 400, 0.26, 0.9, 1.2); this.tick(720, 0.14, 0.2) }
+  swing(way: number) { this.swish(way > 0 ? 400 : 900, way > 0 ? 900 : 400, 0.26, 0.62, 1.2); this.tick(720, 0.1, 0.2) }
   dive() { this.swish(260, 2600, 0.7, 1.1, 0.9) }
 }

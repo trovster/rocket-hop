@@ -1,0 +1,7 @@
+{
+  "name": "rocket-hop",
+  "description": "Burn. Drift. Land. Repeat.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module"
+}

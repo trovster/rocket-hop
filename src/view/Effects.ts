@@ -83,9 +83,9 @@ export class Effects {
     this.owed.burn += o.power * o.dt * 46
     while (this.owed.burn > 1) {
       this.owed.burn--
-      const v = 9 + Math.random() * 6, spread = (Math.random() - 0.5) * 2.6
-      this.scraps.add(any(EMBERS), { x: nx + (Math.random() - 0.5) * 0.4, y: ny - Math.random() * 0.5, z: (Math.random() - 0.5) * 0.4, vx: o.vx - sin * v + spread * cos, vy: o.vy - cos * v, vz: (Math.random() - 0.5) * 2, life: 0.55 + Math.random() * 0.5, size: 0.7 + Math.random() * 0.8, grow: 0.5 })
-      if (Math.random() < 0.34) this.fluff.add('#fff6e4', { x: nx, y: ny - 0.8, z: -0.2, vx: o.vx * 0.5 + spread, vy: o.vy * 0.4 - 6, life: 0.9 + Math.random() * 0.5, size: 0.5, grow: 1.6 })
+      const v = 9 + Math.random() * 6, spread = (Math.random() - 0.5) * 2.6, stop = Math.max(0, ny - o.floor) // so none of it falls through a pad
+      this.scraps.add(any(EMBERS), { x: nx + (Math.random() - 0.5) * 0.4, y: ny - Math.random() * 0.5, z: (Math.random() - 0.5) * 0.4, vx: o.vx - sin * v + spread * cos, vy: o.vy - cos * v, vz: (Math.random() - 0.5) * 2, life: Math.min(0.55 + Math.random() * 0.5, 0.06 + stop / Math.max(1, cos * v - o.vy)), size: 0.7 + Math.random() * 0.8, grow: 0.5 })
+      if (Math.random() < 0.34) this.fluff.add('#fff6e4', { x: nx, y: ny - 0.8, z: -0.2, vx: o.vx * 0.5 + spread, vy: o.vy * 0.4 - 6, life: Math.min(0.9 + Math.random() * 0.5, 0.06 + stop / 6), size: 0.5, grow: 1.6 })
     }
     // Close to something solid, the exhaust spreads out along it.
     if (o.power > 0.1 && o.y - o.floor < 5 && Math.random() < o.dt * 40) this.fluff.add('#fff6e4', { x: o.x, y: o.floor + 0.3, z: 0.6, vx: (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5), vy: 0.8, vz: 1, life: 0.8, size: 0.6, grow: 1.4 })

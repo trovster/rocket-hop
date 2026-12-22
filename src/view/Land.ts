@@ -57,7 +57,7 @@ function ruler() {
 }
 
 interface Hanging { swing: Group; phase: number }
-interface Piece { root: Group; hanging: Hanging[]; own: BufferGeometry[] }
+interface Piece { root: Group; hanging: Hanging[]; /** What to free when it goes. */ own: { dispose(): void }[] }
 
 /** The ground, the pads and everything around them, added and taken away as you travel. */
 export class Land {
@@ -69,6 +69,7 @@ export class Land {
   private threads: (MeshStandardMaterial | undefined)[]
   private marks = ruler()
   private wood = fabric('wood', '#eebb58', { tile: 1 })
+  private button?: Group
   private reel?: { wood: Group; thread: BufferGeometry }
 
   constructor(world: World, look: Look) {
@@ -102,7 +103,7 @@ export class Land {
   }
 
   private stretch(layer: Layer, l: number, i: number, size: number): Piece {
-    const root = new Group(), first = l === 0, from = i * size, own: BufferGeometry[] = []
+    const root = new Group(), first = l === 0, from = i * size, own: Piece['own'] = []
     const g = sheet(layer, first, from, from + size), mesh = new Mesh(g, this.sheets[l])
     own.push(g)
     mesh.receiveShadow = !layer.far; mesh.castShadow = l > 0 && !layer.far; mesh.frustumCulled = false
@@ -113,7 +114,8 @@ export class Land {
         const y = height(layer, first, x), dy = height(layer, first, x + 0.3) - height(layer, first, x - 0.3)
         stitches.push({ x, y: y - (layer.far ? 1.3 : 0.95) + 0.06 * (hash(Math.round(x * 10), l, 3) - 0.5), z: layer.z + 0.03, angle: Math.atan2(dy, 0.6) + 0.16 * (hash(Math.round(x * 10), l, 4) - 0.5), length: layer.far ? 1.5 : 0.85 })
       }
-      root.add(sew(stitches, this.threads[l]!, layer.far ? 1.7 : 1.15))
+      const thread = sew(stitches, this.threads[l]!, layer.far ? 1.7 : 1.15)
+      own.push(thread); root.add(thread)
     }
     if (layer.props) {
       const { names, every, size: scale = 1, back = 2, lift = 0 } = layer.props
@@ -167,17 +169,18 @@ export class Land {
   }
 
   private pad(pad: Pad): Piece {
-    const root = new Group(), width = pad.half * 2, own: BufferGeometry[] = [], tint = this.look.threads[Math.abs(pad.index) % this.look.threads.length]!
+    const root = new Group(), width = pad.half * 2, own: Piece['own'] = [], tint = this.look.threads[Math.abs(pad.index) % this.look.threads.length]!
     root.position.set(pad.x, pad.y, 0)
     const map = this.marks.clone(); map.repeat = new Vector2(width / 12, 1)
     const front = craft(new MeshStandardMaterial({ map, roughness: 0.5 })), box = new RoundedBoxGeometry(width, SLAB, 4.4, 3, 0.1).translate(0, -SLAB / 2, 0)
-    own.push(box)
+    own.push(box, front, map)
     const slab = new Mesh(box, [this.wood, this.wood, this.wood, this.wood, front, this.wood])
     slab.castShadow = slab.receiveShadow = true
     root.add(slab)
     // The button in the middle is what a bullseye aims for.
-    root.add(new Maker().add(hard('#d8303f', 0.22), lathe([[0.84, 0], [0.84, 0.13], [0.76, 0.19], [0.62, 0.18], [0.5, 0.1], [0, 0.1]], 30), new CylinderGeometry(0.36, 0.36, 0.1, 26).rotateX(Math.PI / 2).translate(0, -SLAB / 2, 2.22))
-      .add(cloth('felt', '#fff3dc'), hem(0.2, 0.12, 4, 0.2, 0.05, true), new CylinderGeometry(0.15, 0.15, 0.1, 18).rotateX(Math.PI / 2).translate(0, -SLAB / 2, 2.25)).build())
+    this.button ??= new Maker().add(hard('#d8303f', 0.22), lathe([[0.84, 0], [0.84, 0.13], [0.76, 0.19], [0.62, 0.18], [0.5, 0.1], [0, 0.1]], 30), new CylinderGeometry(0.36, 0.36, 0.1, 26).rotateX(Math.PI / 2).translate(0, -SLAB / 2, 2.22))
+      .add(cloth('felt', '#fff3dc'), hem(0.2, 0.12, 4, 0.2, 0.05, true), new CylinderGeometry(0.15, 0.15, 0.1, 18).rotateX(Math.PI / 2).translate(0, -SLAB / 2, 2.25)).build()
+    root.add(this.button.clone())
     if (this.world.planet.id === 'jupiter') {
       const line = new CylinderGeometry(0.07, 0.07, 90, 6).translate(0, 45, 0)
       own.push(line)

@@ -8,6 +8,8 @@ export interface Hum { burn: number; /** 0 to 1: how well the engine is breathin
 export class Sound {
   readonly ctx: BaseAudioContext
   private master: GainNode
+  /** Single sounds go through here, to stand out over the engine. */
+  private shots: GainNode
   private pink: AudioBuffer
   private roar: Layer
   private crackle: Layer
@@ -23,6 +25,7 @@ export class Sound {
     this.master = ctx.createGain(); this.master.gain.value = muted ? 0 : LOUD
     const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -12; limit.ratio.value = 7
     this.master.connect(limit).connect(ctx.destination)
+    this.shots = ctx.createGain(); this.shots.gain.value = 2.3; this.shots.connect(this.master)
     this.pink = this.noise()
     this.roar = this.layer('lowpass', 240, 0.7)
     this.crackle = this.layer('bandpass', 1100, 0.6, 1.37)
@@ -54,12 +57,12 @@ export class Sound {
   hum({ burn, breath, side, wind, speed, low }: Hum) {
     const t = this.ctx.currentTime, set = (p: AudioParam, v: number, ease = 0.05) => p.setTargetAtTime(v, t, ease)
     const weak = 1 - breath, gasp = weak > 0.05 && burn ? 0.55 + 0.45 * Math.sign(Math.sin(t * 34) + 0.5 - weak) : 1
-    set(this.roar.gain.gain, burn * 1.5 * breath * gasp, 0.03); set(this.roar.filter.frequency, 190 + 130 * breath)
-    set(this.crackle.gain.gain, burn * 0.42 * gasp * (0.4 + 0.6 * breath), 0.03); set(this.crackle.filter.frequency, 800 + 500 * breath)
-    set(this.puff.gain.gain, Math.abs(side) * 0.34, 0.025)
+    set(this.roar.gain.gain, burn * 0.62 * breath * gasp, 0.03); set(this.roar.filter.frequency, 190 + 130 * breath)
+    set(this.crackle.gain.gain, burn * 0.24 * gasp * (0.4 + 0.6 * breath), 0.03); set(this.crackle.filter.frequency, 800 + 500 * breath)
+    set(this.puff.gain.gain, Math.abs(side) * 0.55, 0.025)
     const blow = clamp(Math.abs(wind) / 10, 0, 1)
-    set(this.air.gain.gain, 0.05 + blow * 0.5 + clamp(speed / 16, 0, 1) * 0.35, 0.25); set(this.air.filter.frequency, 260 + 420 * blow + speed * 26, 0.3)
-    set(this.whistle.gain.gain, blow * blow * 0.55, 0.4); set(this.whistle.filter.frequency, 560 + 420 * blow + 90 * Math.sin(t * 0.9) + 60 * Math.sin(t * 2.3), 0.2)
+    set(this.air.gain.gain, 0.04 + blow * 0.3 + clamp(speed / 16, 0, 1) * 0.22, 0.25); set(this.air.filter.frequency, 260 + 420 * blow + speed * 26, 0.3)
+    set(this.whistle.gain.gain, blow * blow * 0.36, 0.4); set(this.whistle.filter.frequency, 560 + 420 * blow + 90 * Math.sin(t * 0.9) + 60 * Math.sin(t * 2.3), 0.2)
     if (burn && weak > 0.35 && t > this.nextCough) { this.nextCough = t + 0.18 + Math.random() * 0.3; this.hit(130 + Math.random() * 60, 0.09, 0.4 * weak, 'square', 60) }
     if (low && t > this.nextRattle) { this.nextRattle = t + 0.55; this.tick(1900, 0.05); this.tick(1500, 0.045, 0.08) }
   }
@@ -70,7 +73,7 @@ export class Sound {
     const { ctx } = this, t = ctx.currentTime + wait, o = ctx.createOscillator(), g = ctx.createGain()
     o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + length)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    o.connect(g).connect(this.master); o.start(t); o.stop(t + length + 0.02)
+    o.connect(g).connect(this.shots); o.start(t); o.stop(t + length + 0.02)
   }
   /** A burst of filtered noise that slides. */
   private swish(from: number, to: number, length: number, loud: number, q = 1, wait = 0, type: BiquadFilterType = 'bandpass') {
@@ -78,7 +81,7 @@ export class Sound {
     s.buffer = this.pink; f.type = type; f.Q.value = q
     f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length)
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + Math.min(0.02, length / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 3); s.stop(t + length + 0.02)
+    s.connect(f).connect(g).connect(this.shots); s.start(t, Math.random() * 3); s.stop(t + length + 0.02)
   }
   private tick(pitch: number, loud: number, wait = 0) { this.hit(pitch, 0.03, loud, 'triangle', pitch * 0.7, wait) }
 
@@ -96,6 +99,6 @@ export class Sound {
     for (let i = 0; i < 6; i++) this.hit(330 - i * 24, 0.13, 0.2 * (1 - i / 7), 'triangle', 520 - i * 50, 0.18 + i * 0.12)
   }
   surprise() { for (let i = 0; i < 14; i++) this.hit(1300 + i * 130 + Math.random() * 90, 0.35, 0.06, 'sine', 1200 + i * 130, i * 0.05); this.swish(900, 4200, 1.1, 0.35, 2) }
-  swing(way: number) { this.swish(way > 0 ? 400 : 900, way > 0 ? 900 : 400, 0.26, 0.5, 1.2); this.tick(720, 0.09, 0.2) }
-  dive() { this.swish(260, 2600, 0.7, 0.8, 0.9) }
+  swing(way: number) { this.swish(way > 0 ? 400 : 900, way > 0 ? 900 : 400, 0.26, 0.9, 1.2); this.tick(720, 0.14, 0.2) }
+  dive() { this.swish(260, 2600, 0.7, 1.1, 0.9) }
 }

@@ -83,7 +83,7 @@ export const LOOKS: Record<PlanetId, Look> = {
     light: { key: '#ffd2a1', power: 3, above: '#b06a80', below: '#ff6a24', fill: 1.15 },
     layers: [
       { z: 4, y: 0, waves: [], fabric: 'felt', color: '#3a323c', scale: 9, stitch: '#ff5a12', glow: 1.15, props: { names: ['spire', 'rosette', 'volcano', 'rosette'], every: 19, back: 8 } },
-      { z: 4.9, y: -7, waves: [[0.9, 21, 0], [0.6, 8, 2]], fabric: 'knit', color: '#ff6420', scale: 6, glow: 0.85 },
+      { z: 4.9, y: -7, waves: [[0.9, 21, 0], [0.6, 8, 2]], fabric: 'knit', color: '#f2500f', scale: 6, glow: 0.4 },
       { z: 5.8, y: -8.5, waves: [[1, 21, 0.4], [0.7, 8, 2.6]], fabric: 'felt', color: '#292229', scale: 8, stitch: '#ff5a12', glow: 1.15 },
       { z: -13, y: 1.6, waves: [[2.4, 49, 1], [1.2, 17, 0]], fabric: 'felt', color: '#4b2c42', scale: 11, stitch: '#ff7a22', glow: 1, props: { names: ['volcano', 'spire', 'spire'], every: 27, size: 1.1, back: 3 } },
       { z: -30, y: 4, waves: [[4, 77, 2], [1.6, 31, 3]], fabric: 'felt', color: '#6d3148', scale: 16, far: true, props: { names: ['volcano'], every: 50, size: 1.9, back: 3 } },

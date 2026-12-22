@@ -77,7 +77,7 @@
       #splash { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: #1a2145; color: #fff3dc; font: 600 18px/1.4 system-ui, sans-serif; text-align: center; transition: opacity 0.4s, visibility 0.4s; }
       #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
       #splash img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(78vw, 460px, 90vh); height: auto; }
-      #splash progress { position: absolute; left: 50%; top: calc(50% + min(78vw, 460px, 90vh) * 0.25 + 24px); translate: -50%; width: 140px; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; -webkit-appearance: none; background: #36406f; }
+      #splash progress { position: absolute; left: 50%; top: calc(50% + min(78vw, 460px, 90vh) * 0.3 + 20px); translate: -50%; width: 140px; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; -webkit-appearance: none; background: #36406f; }
       #splash progress::-webkit-progress-bar { background: none; }
       #splash progress::-webkit-progress-value { background: #f0397a; }
       #splash progress::-moz-progress-bar { background: #f0397a; }
@@ -98,7 +98,7 @@
       </svg>
 
       <main id="title">
-        <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="600" alt="Rocket Hop: A Little Lander Journey" /></h1>
+        <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Rocket Hop: A Little Lander Journey" /></h1>
         <div class="choose">
           <div class="planet">
             <button id="previous" class="round" type="button" aria-label="Previous planet"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
@@ -161,7 +161,7 @@
       </section>
 
       <div id="wipe" aria-hidden="true"></div>
-      <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="600" alt="Rocket Hop: A Little Lander Journey" /><progress max="1" value="0" aria-label="Loading"></progress></div>
+      <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Rocket Hop: A Little Lander Journey" /><progress max="1" value="0" aria-label="Loading"></progress></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

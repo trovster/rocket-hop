@@ -36,6 +36,8 @@ const ENDS: Record<End, [title: string, advice: string]> = {
 /** Seconds for the cloth to cover the picture, and before a press can start another go. */
 const WIPE = 0.42
 const TUMBLE = 0.85
+/** The height of the rocket's tip on the title screen. */
+const NOSE = 8.6
 const RAD = Math.PI / 180
 
 export class Game {
@@ -168,6 +170,12 @@ export class Game {
     p.time += ms; p.frames++
     if (p.time > 500) { this.stats!.textContent = `${Math.round(p.frames / p.time * 1000)} fps  ${info.render.calls} calls  ${Math.round(info.render.triangles / 1000)}k triangles`; p.time = p.frames = 0 }
   }
+  /** Tells the page how much room there is for the logo above the rocket. */
+  private space() {
+    const nose = Math.round(0.31 * this.stage.height)
+    if (nose !== this.nose) { this.nose = nose; this.app.style.setProperty('--nose', `${nose}px`) }
+  }
+  private nose = 0
   private fit() {
     const canvas = this.stage.renderer.domElement
     if (canvas.clientWidth && canvas.clientHeight) this.stage.resize(canvas.clientWidth, canvas.clientHeight)
@@ -193,7 +201,7 @@ export class Game {
     this.rocket.root.position.set(0, 0, 0); this.rocket.root.rotation.set(0, 0, 0); this.rocket.root.visible = true
     this.rocket.fly(false); this.rocket.feel('open')
     this.stage.dress(ROOM); this.stage.sky.dark = 0.35; this.stage.sky.rise = 0; bend.value.set(0, 0, 0)
-    this.showPlanet()
+    this.showPlanet(); this.sound?.setActive(true)
   }
   private showPlanet() {
     const planet = PLANETS[this.planet]!, best = this.bests[planet.id]
@@ -244,7 +252,7 @@ export class Game {
     this.ui.goal.textContent = best.distance ? `Best ${metres(best.distance)}` : planet.name
     this.toast('')
     this.set('playing')
-    this.input.clear()
+    this.input.clear(); this.sound?.setActive(true)
   }
   private pause() {
     this.input.clear()
@@ -342,9 +350,10 @@ export class Game {
 
   private drawTitle(dt: number, calm: boolean) {
     const { stage, rocket } = this, { camera } = stage, aspect = stage.width / stage.height, off = !!this.leaving
-    const tall = Math.max(13.5, 11.8 / aspect), y = lerp(1.3, 4.7, smooth(0.5, 1.4, aspect)), d = tall / 2 / Math.tan(camera.fov / 2 * RAD)
+    const tall = Math.max(13.5, 11.8 / aspect), y = NOSE - 0.19 * tall, d = tall / 2 / Math.tan(camera.fov / 2 * RAD)
     camera.position.set(0, y + d * 0.05, d); camera.lookAt(0, y, 0)
     this.globes.update(this.planet, this.time, dt, calm)
+    this.space()
     // Off it goes, up out of the picture.
     this.lift = off ? this.lift + dt : 0
     rocket.root.position.y = this.lift * this.lift * 60
@@ -378,8 +387,8 @@ export class Game {
     view.wide += (out - view.wide) * k(out > view.wide ? 1.5 : 1.1)
     const width = base * (1 + 0.55 * smooth(0, 1, view.wide)), low = width / aspect, high = Math.max(low, Math.min(low * 1.55, (y + 14) * 1.12))
     view.tall += (high - view.tall) * (view.tall ? k(2) : 1)
-    const tall = view.tall, across = tall * aspect
-    view.ahead += (clamp(f.vx * 1.5, -0.24 * across, 0.24 * across) * (dead ? 0.4 : 1) - view.ahead) * k(1.2)
+    const tall = view.tall, across = tall * aspect, aside = this.state === 'results' && aspect > 1 // the card is on the right
+    view.ahead += (clamp(f.vx * 1.5, -0.24 * across, 0.24 * across) * (dead ? 0.4 : 1) + (aside ? 0.2 * across : 0) - view.ahead) * k(aside ? 2.5 : 1.2)
     // How much of the picture the ground may fill: more on a phone held upright, where thumbs cover it.
     const deep = lerp(0.31, 0.25, smooth(0.5, 1.4, aspect)) * tall
     // Up high it looks down, to keep the pads in sight.
@@ -401,7 +410,7 @@ export class Game {
     this.write('distance', metres(run.distance))
     this.zip.draw(f.fuel / TUNE.tank, this.time, calm)
     this.point('before', -1, x, camera); this.point('after', 1, x, camera)
-    const hint = this.state !== 'playing' || !run.pad || run.landings ? '' : this.app.classList.contains('touch') ? 'Hold right to burn. Nudge on the left.' : 'Hold ↑ to burn. Nudge with ← and →.'
+    const hint = this.state !== 'playing' || !run.pad || run.landings ? '' : this.app.classList.contains('touch') ? 'Hold right to burn, left to nudge' : 'Hold ↑ to burn, ← or → to nudge'
     this.write('hint', hint)
     this.sound?.hum({ burn: f.burning, breath: f.breath, side: f.nudging, wind: dead ? 0 : run.world.gale(f.x) * 0.8, speed: dead ? 0 : Math.hypot(f.vx, f.vy), low: !dead && !run.pad && f.fuel > 0 && f.fuel < TUNE.tank * 0.25 })
   }
@@ -415,7 +424,7 @@ export class Game {
     const hidden = this.state === 'playing' && (Math.abs(p.x) - edge > 0.97 || p.y < -0.97)
     arrow.toggleAttribute('data-show', hidden)
     if (!hidden) return
-    const w = stage.width, h = stage.height, margin = 46, px = clamp((p.x + 1) / 2 * w, margin, w - margin), py = clamp((1 - p.y) / 2 * h, 120, h * (w < h ? 0.7 : 0.8))
+    const w = stage.width, h = stage.height, margin = 46, px = clamp((p.x + 1) / 2 * w, margin, w - margin), py = clamp((1 - p.y) / 2 * h, 120, Math.min(h * 0.8, h - (this.app.classList.contains('touch') ? 165 : 40)))
     ;(arrow.firstElementChild as SVGElement).style.rotate = `${Math.atan2((1 - p.y) / 2 * h - py, Math.abs((p.x + 1) / 2 * w - px) + 1) * way}rad`
     arrow.style.translate = `${px.toFixed(1)}px ${py.toFixed(1)}px`
     const label = arrow.lastElementChild!, text = `${Math.max(1, Math.round(Math.abs(pad.x - x) - pad.half))} m`

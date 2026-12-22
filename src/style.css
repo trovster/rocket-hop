@@ -60,11 +60,10 @@ button:active { translate: 0 2px; scale: 0.97; box-shadow: inset 0 3px 7px rgb(0
 #best { color: #b91c5a; font-weight: 700; }
 #best:empty { display: none; }
 #app:not(:has(#splash:not(.done))) {
-  .logo { top: calc(max(15%, 78px) + var(--top) / 2); }
+  .logo { width: min(78vw, 540px, calc((var(--nose) - var(--top) - 22px) / 0.6)); top: calc((var(--nose) + var(--top)) / 2); }
   .choose { opacity: 1; }
 }
 @media (min-aspect-ratio: 1) {
-  #app:not(:has(#splash:not(.done))) .logo { width: min(34vw, 46vh); top: calc(12vh + 6px); }
   .choose { gap: 12px; }
 }
 #app:not([data-state='title']) #title { opacity: 0; visibility: hidden; }
@@ -88,7 +87,7 @@ button:active { translate: 0 2px; scale: 0.97; box-shadow: inset 0 3px 7px rgb(0
 .ahead b { font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; }
 #toast { position: absolute; left: 0; right: 0; top: 24%; text-align: center; color: var(--gold); font-size: clamp(30px, 6vw, 46px); font-weight: 800; text-shadow: 0 3px 0 rgb(60 10 40 / 0.7), 0 0 22px rgb(20 12 40 / 0.6); opacity: 0; scale: 0.7; transition: opacity 0.18s, scale 0.3s cubic-bezier(0.3, 1.8, 0.6, 1); }
 #toast[data-show] { opacity: 1; scale: 1; }
-#hint { position: absolute; left: 50%; translate: -50%; bottom: calc(24px + var(--bottom)); width: max-content; max-width: calc(100% - 32px); padding: 9px 20px 7px; border-radius: 24px; background: rgb(26 21 50 / 0.72); color: #fff; font-size: 18px; text-align: center; opacity: 0; transition: opacity 0.3s; }
+#hint { position: absolute; left: 50%; translate: -50%; bottom: calc(24px + var(--bottom)); width: max-content; max-width: calc(100% - 32px); padding: 9px 20px 7px; border-radius: 24px; background: rgb(26 21 50 / 0.72); color: #fff; font-size: clamp(15px, 4.2vw, 18px); text-align: center; opacity: 0; transition: opacity 0.3s; }
 #hint[data-show] { opacity: 1; }
 #hint:empty { display: none; }
 
@@ -107,10 +106,13 @@ button:active { translate: 0 2px; scale: 0.97; box-shadow: inset 0 3px 7px rgb(0
 
 /* Cards */
 .screen { position: absolute; inset: 0; display: flex; padding: calc(14px + var(--top)) calc(14px + var(--right)) calc(14px + var(--bottom)) calc(14px + var(--left)); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
-#app[data-state='results'] #results, #app[data-state='paused'] #paused { opacity: 1; visibility: visible; }
+/* Visible at once, so its button can take the focus. */
+#app[data-state='results'] #results, #app[data-state='paused'] #paused { opacity: 1; visibility: visible; transition: opacity 0.2s; }
 #paused { background: rgb(18 14 40 / 0.45); }
 .card { margin: auto; width: min(100%, 400px); max-height: 100%; overflow-y: auto; padding: 24px 26px 26px; text-align: center; }
 #app[data-state='results'] .card { animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1); }
+@media (min-aspect-ratio: 1) { #results .card { margin-right: max(4vw, 10px); } }
+@media (max-aspect-ratio: 1) { #results .card { margin-top: max(9vh, 70px); max-height: calc(100% - max(9vh, 70px)); } }
 @keyframes pop { from { scale: 0.8; rotate: -3deg; } }
 h2 { font-size: 34px; font-weight: 800; line-height: 1.1; color: #c01f5e; }
 .far { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 14px; margin: 10px 0 4px; }
@@ -130,8 +132,12 @@ h2 { font-size: 34px; font-weight: 800; line-height: 1.1; color: #c01f5e; }
 .for-touch, .touch .for-keys { display: none !important; }
 .touch .for-touch { display: grid !important; }
 kbd { display: inline-block; min-width: 1.8em; padding: 2px 0.45em 0; border: 1px solid rgb(42 33 64 / 0.3); border-bottom-width: 3px; border-radius: 7px; background: #fffaf0; font: inherit; font-size: 15px; text-align: center; }
+@media (min-width: 700px) and (min-height: 700px) { .choose, .card { zoom: 1.2; } }
 @media (max-height: 480px) {
-  .card { width: min(100%, 560px); padding: 16px 24px 18px; }
+  .choose { grid-auto-flow: column; justify-content: center; align-items: center; gap: 22px; }
+  .label { width: auto; min-width: 190px; padding: 9px 20px 6px; }
+  .label strong { font-size: 24px; }
+  .card { width: min(58vw, 520px); padding: 16px 24px 18px; }
   .far { margin: 0; } .far strong { font-size: 44px; }
   .card dl { margin: 4px 0 10px; }
   #results dl { grid-template-columns: repeat(4, auto); }

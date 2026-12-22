@@ -14,8 +14,8 @@ export type Event =
 /** Thickness of a pad. */
 export const SLAB = 0.7
 const BULLSEYE = { off: 0.8, speed: 1.5, tank: 1.1 }
-/** Stay above this height for this many seconds for a surprise. */
-const HIGH = { height: 35, time: 3 }
+/** Stay above this height for this many seconds for a surprise, which brings some seconds of fuel. */
+const HIGH = { height: 35, time: 3, fuel: 2 }
 
 /** One go: from the home pad until it goes wrong. */
 export class Run {
@@ -61,7 +61,11 @@ export class Run {
     this.flown += Math.hypot(f.x - x, f.y - y)
     if (Math.abs(f.x) > this.distance) { this.distance = Math.abs(f.x); this.side = f.x < 0 ? -1 : 1 }
     this.high = f.y > HIGH.height ? this.high + STEP : 0
-    if (this.high >= HIGH.time && !this.seen) { this.seen = true; this.tell({ type: 'surprise' }) }
+    if (this.high >= HIGH.time && !this.seen) {
+      this.seen = true
+      f.fuel = Math.min(f.fuel + HIGH.fuel, TUNE.tank * BULLSEYE.tank)
+      this.tell({ type: 'surprise' })
+    }
     this.touch(y)
   }
 

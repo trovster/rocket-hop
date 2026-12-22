@@ -103,10 +103,10 @@ export class Effects {
     for (let i = 0; i < 24; i++) { const a = Math.random() * Math.PI, v = 5 + Math.random() * 11; this.scraps.add(any(['#f0397a', '#fdf3dd', '#ffc531', '#f0397a']), { x, y: y + 1.2, z: 0.6, vx: Math.cos(a) * v + vx * 0.4, vy: Math.sin(a) * v, vz: Math.random() * 5, life: 1.4 + Math.random(), size: 0.6 + Math.random() * 0.7, fall: 15 }) }
     for (let i = 0; i < 9; i++) { const a = 0.4 + Math.random() * 2.3, v = 9 + Math.random() * 8; this.buttons.add(any(['#d8303f', '#ffc531', '#37a39a', '#ffffff']), { x, y: y + 1, z: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 1 + Math.random() * 3, life: 1.9, size: 0.8 + Math.random() * 0.8, fall: 16 }) }
   }
-  /** Something crosses the sky, fast. */
+  /** Something crosses the sky, fast. It passes below the rocket, which is near the top of the picture up here. */
   surprise(x: number, y: number, sort?: string) {
     const v = this.visitors.find(a => a.sort === sort) ?? any(this.visitors)
-    this.visit = { root: v.root, t: 0, way: Math.random() < 0.5 ? 1 : -1, x, y: y + 9 }
+    this.visit = { root: v.root, t: 0, way: Math.random() < 0.5 ? 1 : -1, x, y: y - 15 }
     v.root.visible = true
     v.root.scale.x = Math.abs(v.root.scale.x) * this.visit.way
     return v.sort

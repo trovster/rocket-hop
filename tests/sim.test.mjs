@@ -138,6 +138,15 @@ describe('run', () => {
     for (let i = 0; i < 60 * 12; i++) { Object.assign(run.flight, { x: 0, y: 36, vy: 0, vx: 0 }); run.step(still); assert.equal(seen, i * STEP < 2.9 ? 0 : Math.min(1, seen)) }
     assert.equal(seen, 1)
   })
+  test('the surprise brings two seconds of fuel, even to an empty tank, but never more than a bullseye does', () => {
+    for (const [before, after] of [[0, 2], [3, 5], [8, 8.8]]) {
+      const run = new Run(planet('mars'), 1, e => { if (e.type === 'surprise') seen = true })
+      let seen = false
+      run.step({ up: true, side: 0 })
+      while (!seen) { Object.assign(run.flight, { x: 0, y: 36, vy: 0, vx: 0, fuel: before }); run.step(still) }
+      assert.ok(Math.abs(run.flight.fuel - after) < 1e-9, `${before} became ${run.flight.fuel}`)
+    }
+  })
   test('nothing moves after the end', () => {
     const run = new Run(planet('jupiter'), 1)
     run.step({ up: true, side: 0 })

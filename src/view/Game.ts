@@ -294,7 +294,7 @@ export class Game {
       sound?.land(strength, event.fresh)
       if (event.bullseye) { sound?.bullseye(); this.toast('Bullseye! Extra fuel'); effects.confetti(f.x, f.y, ['#ffc531', '#d8303f', '#fff3dc']) }
       rocket.feel('happy'); this.glee = 1.1
-    } else if (event.type === 'surprise') { sound?.surprise(); effects.surprise(f.x, f.y) }
+    } else if (event.type === 'surprise') { sound?.surprise(); this.toast(`${effects.surprise(f.x, f.y) === 'star' ? 'Shooting star' : 'Satellite'}! Extra fuel`) }
     else {
       sound?.crash(); effects.burst(f.x, f.y, f.vx); rocket.feel('dizzy')
       navigator.vibrate?.(60)

@@ -29,7 +29,7 @@ Choose a planet before you take off, and stay on it until you crash:
 - **Drifting is free.** Only burning and nudging use fuel, and the zip shows how much is left.
 - **Hit the button** in the middle of a pad gently for a bullseye, which overfills the tank.
 - **Watch the ribbons.** They show which way the wind blows, and how hard. It drops close to the pads.
-- **Climb** to see further and find a surprise or two, but the engine fades above 40 m.
+- **Climb** to see further. Stay above 35 m for three seconds and a shooting star or a satellite brings you more fuel, once a flight. The engine fades above 40 m.
 
 Your score is the furthest you got from home, left or right. A flag marks your best on each planet.
 

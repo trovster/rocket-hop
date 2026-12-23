@@ -46,6 +46,12 @@ export class Run {
     this.distance = Math.abs(this.pad.x)
   }
 
+  /** Coming down safely with both feet over a pad: it would land if the pad were right here. */
+  get landing() {
+    const f = this.flight, pad = this.world.nearest(f.x)
+    return !this.pad && !this.end && f.safe && f.vy <= 0 && f.y >= pad.y && Math.abs(f.x - pad.x) <= pad.half - FEET
+  }
+
   step(controls: Controls) {
     if (this.end) return
     const f = this.flight

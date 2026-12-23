@@ -97,11 +97,11 @@ export class Game {
   private frame = 0
   private stats?: HTMLElement
   private pace = { time: 0, frames: 0 }
-  private ui: Record<'title' | 'name' | 'feel' | 'best' | 'go' | 'distance' | 'goal' | 'toast' | 'hint' | 'before' | 'after' | 'end' | 'advice' | 'far' | 'flown' | 'pads' | 'farBest' | 'flownBest' | 'again' | 'mute' | 'pause' | 'resume' | 'wipe' | 'results' | 'medal', HTMLElement>
+  private ui: Record<'title' | 'name' | 'feel' | 'best' | 'go' | 'distance' | 'goal' | 'toast' | 'hint' | 'before' | 'after' | 'land' | 'end' | 'advice' | 'far' | 'flown' | 'pads' | 'farBest' | 'flownBest' | 'again' | 'mute' | 'pause' | 'resume' | 'wipe' | 'results' | 'medal', HTMLElement>
 
   private constructor(app: HTMLElement, globes: Globes) {
     this.app = app; this.globes = globes
-    const ids = ['title', 'name', 'feel', 'best', 'go', 'distance', 'goal', 'toast', 'hint', 'before', 'after', 'end', 'advice', 'far', 'flown', 'pads', 'farBest', 'flownBest', 'again', 'mute', 'pause', 'resume', 'wipe', 'results', 'medal'] as const
+    const ids = ['title', 'name', 'feel', 'best', 'go', 'distance', 'goal', 'toast', 'hint', 'before', 'after', 'land', 'end', 'advice', 'far', 'flown', 'pads', 'farBest', 'flownBest', 'again', 'mute', 'pause', 'resume', 'wipe', 'results', 'medal'] as const
     this.ui = Object.fromEntries(ids.map(id => [id, document.getElementById(id)!])) as typeof this.ui
     const canvas = app.querySelector('canvas')!
     this.stage = new Stage(canvas)
@@ -410,6 +410,9 @@ export class Game {
     this.write('distance', metres(run.distance))
     this.zip.draw(f.fuel / TUNE.tank, this.time, calm)
     this.point('before', -1, x, camera); this.point('after', 1, x, camera)
+    const nose = SPOT.set(x, y + TALL, 0).project(camera)
+    this.ui.land.toggleAttribute('data-show', run.landing)
+    this.ui.land.style.translate = `${((nose.x + 1) / 2 * stage.width).toFixed(1)}px ${((1 - nose.y) / 2 * stage.height - 32).toFixed(1)}px`
     const hint = this.state !== 'playing' || !run.pad || run.landings ? '' : this.app.classList.contains('touch') ? 'Hold right to burn, left to nudge' : 'Hold ↑ to burn, ← or → to nudge'
     this.write('hint', hint)
     this.sound?.hum({ burn: f.burning, breath: f.breath, side: f.nudging, wind: dead ? 0 : run.world.gale(f.x) * 0.8, speed: dead ? 0 : Math.hypot(f.vx, f.vy), low: !dead && !run.pad && f.fuel > 0 && f.fuel < TUNE.tank * 0.25 })

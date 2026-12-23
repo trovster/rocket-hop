@@ -85,6 +85,8 @@ button:active { translate: 0 2px; scale: 0.97; box-shadow: inset 0 3px 7px rgb(0
 .ahead[data-show] { opacity: 1; }
 .ahead svg { width: 24px; height: 24px; margin-bottom: -2px; }
 .ahead b { font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; }
+#land { left: -20px; top: -20px; width: 40px; height: 40px; }
+#land svg { margin: 0; }
 #toast { position: absolute; left: 0; right: 0; top: 24%; text-align: center; color: var(--gold); font-size: clamp(30px, 6vw, 46px); font-weight: 800; text-shadow: 0 3px 0 rgb(60 10 40 / 0.7), 0 0 22px rgb(20 12 40 / 0.6); opacity: 0; scale: 0.7; transition: opacity 0.18s, scale 0.3s cubic-bezier(0.3, 1.8, 0.6, 1); }
 #toast[data-show] { opacity: 1; scale: 1; }
 #hint { position: absolute; left: 50%; translate: -50%; bottom: calc(24px + var(--bottom)); width: max-content; max-width: calc(100% - 32px); padding: 9px 20px 7px; border-radius: 24px; background: rgb(26 21 50 / 0.72); color: #fff; font-size: clamp(15px, 4.2vw, 18px); text-align: center; opacity: 0; transition: opacity 0.3s; }

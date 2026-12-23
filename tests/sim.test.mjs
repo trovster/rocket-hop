@@ -38,6 +38,14 @@ describe('landing', () => {
   test('outside each limit ends the run, and says why', () => {
     for (const [o, end] of [[{ vy: -4.1 }, 'fast'], [{ vx: 2.2 }, 'sideways'], [{ lean: 0.25 }, 'tilted'], [{ x: 4.9 }, 'edge'], [{ x: -7 }, 'edge']]) assert.equal(drop(o).run.end, end, JSON.stringify(o))
   })
+  test('the marker shows only when it would land', () => {
+    const run = new Run(planet('earth'), 1), { home } = run.world
+    assert.equal(run.landing, false, 'on the pad')
+    run.step({ up: true, side: 0 })
+    const at = o => { Object.assign(run.flight, { x: 0, y: home.y + 5, vx: 0, vy: -1, lean: 0 }, o); return run.landing }
+    for (const o of [{}, { vy: -3.9 }, { x: 4.7 }]) assert.equal(at(o), true, JSON.stringify(o))
+    for (const o of [{ vy: 1 }, { vy: -4.1 }, { vx: 2.2 }, { lean: 0.25 }, { x: 4.9 }, { x: 16 }, { y: home.y - 1 }]) assert.equal(at(o), false, JSON.stringify(o))
+  })
   test('fills the tank, and a new pad\'s bullseye fills it to 110%', () => {
     assert.equal(drop({ x: 3 }).run.flight.fuel, TUNE.tank)
     assert.equal(drop({}).run.flight.fuel, TUNE.tank, 'bouncing on the same pad earns nothing')

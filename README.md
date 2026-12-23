@@ -25,7 +25,7 @@ Choose a planet before you take off, and stay on it until you crash:
 | Choose a planet | Swipe, or tap ‹ or › | ← / → |
 | Pause / mute | Buttons, top right | P or Escape / M |
 
-- **Land softly:** slow, upright and with both feet on the pad. The legs fold out when it's safe.
+- **Land softly:** slow, upright and with both feet on the pad. The legs fold out when it's slow and upright enough, and a yellow marker shows above the rocket when it's over a pad too.
 - **Drifting is free.** Only burning and nudging use fuel, and the zip shows how much is left.
 - **Hit the button** in the middle of a pad gently for a bullseye, which overfills the tank.
 - **Watch the ribbons.** They show which way the wind blows, and how hard. It drops close to the pads.

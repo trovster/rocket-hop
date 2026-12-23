@@ -54,6 +54,7 @@ Bests aren't saved with `?hop` or `?height`. `window.game` is available in devel
 - `src/sim/`: the rocket (`Flight.ts`), the pads and wind (`World.ts`), and landing, crashing and scoring (`Run.ts`). It doesn't use three.js, and runs on a fixed 60 Hz step so tests can replay it exactly.
 - `src/view/`: everything you see. `Fabric.ts` makes the materials and bends the ground as you climb, `Look.ts` describes each planet, `Land.ts` builds the scenery as you travel, and `Stage.ts` draws the far layers small and blurred for the soft focus. `Game.ts` has the screens, the camera and the loop.
 - `src/Sound.ts`: every sound is synthesised.
+- `src/Haptics.ts`: vibration on Android and iPhones, shared with the other games. The patterns for burning, nudging and crashing are `FEEL` in `Game.ts`. An iPhone only vibrates when a finger on the screen moves, however slightly, or lifts after a short press.
 
 To tune the feel, change `TUNE` in `Flight.ts` and `PLANETS` in `World.ts`. The tests fail if a change makes a pad impossible to reach.
 

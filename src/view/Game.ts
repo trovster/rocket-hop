@@ -1,4 +1,5 @@
 import { CylinderGeometry, Group, LoadingManager, PerspectiveCamera, Vector3 } from 'three'
+import { Haptics } from '../Haptics.ts'
 import { Input } from '../Input.ts'
 import { Sound } from '../Sound.ts'
 import { readBests, readMuted, readPlanet, saveBests, saveMuted, savePlanet } from '../Storage.ts'
@@ -33,6 +34,8 @@ const ENDS: Record<End, [title: string, advice: string]> = {
   ground: ['Missed the pad!', 'Little rockets only land on pads.'],
   fuel: ['Out of fuel!', 'Drifting is free. Burn in short bursts.'],
 }
+/** Vibration: milliseconds on, off, on… A landing is one boot, then the other, and is worked out from its speed. */
+const FEEL = { burn: [25, 25], nudge: [15, 65], both: [40, 15], crash: [300, 50, 140, 60, 90, 70, 50] }
 /** Seconds for the cloth to cover the picture, and before a press can start another go. */
 const WIPE = 0.42
 const TUMBLE = 0.85
@@ -66,6 +69,7 @@ export class Game {
   private effects = new Effects()
   private zip: Zip
   private sound?: Sound
+  private haptics = new Haptics(document.getElementById('thumbs')!)
   private state: State = 'title'
   private planet = readPlanet()
   private bests = readBests()
@@ -145,7 +149,7 @@ export class Game {
 
     this.watch = new ResizeObserver(() => this.fit()); this.watch.observe(canvas)
     if (this.options.has('stats')) { this.stats = document.createElement('div'); this.stats.className = 'stats'; app.append(this.stats) }
-    this.showMute()
+    this.showMute(); this.haptics.button(this.ui.go)
     const id = PLANETS.findIndex(p => p.id === this.options.get('planet'))
     if (id >= 0) this.planet = id
     this.globes.jump(this.planet)
@@ -258,7 +262,7 @@ export class Game {
     this.input.clear()
     if (this.state !== 'playing' || this.leaving) return
     this.keep(); this.set('paused')
-    this.sound?.quiet(); this.sound?.setActive(false)
+    this.haptics.stop(); this.sound?.quiet(); this.sound?.setActive(false)
     this.ui.resume.focus({ preventScroll: true })
   }
   private resume() { if (this.state !== 'paused' || this.leaving) return; this.set('playing'); this.input.clear(); this.sound?.setActive(true); (document.activeElement as HTMLElement | null)?.blur() }
@@ -286,18 +290,17 @@ export class Game {
   // Playing
 
   private hear(event: Event) {
-    const f = this.run.flight, { effects, rocket, sound } = this, calm = this.calm.matches
+    const f = this.run.flight, { effects, rocket, sound, haptics } = this, calm = this.calm.matches
     if (event.type === 'takeoff') { effects.dust(f.x, f.y, 0.8); rocket.feel('open'); (document.activeElement as HTMLElement | null)?.blur() }
     else if (event.type === 'land') {
       const strength = event.speed / TUNE.safe.down
       effects.dust(f.x, f.y, strength); if (!calm) rocket.bump(0.25 + strength * 0.75)
-      sound?.land(strength, event.fresh)
+      sound?.land(strength, event.fresh); haptics.play([30 + Math.round(strength * 50), 45, 20])
       if (event.bullseye) { sound?.bullseye(); this.toast('Bullseye! Extra fuel'); effects.confetti(f.x, f.y, ['#ffc531', '#d8303f', '#fff3dc']) }
       rocket.feel('happy'); this.glee = 1.1
     } else if (event.type === 'surprise') { sound?.surprise(); this.toast(`${effects.surprise(f.x, f.y) === 'star' ? 'Shooting star' : 'Satellite'}! Extra fuel`) }
     else {
-      sound?.crash(); effects.burst(f.x, f.y, f.vx); rocket.feel('dizzy')
-      navigator.vibrate?.(60)
+      sound?.crash(); haptics.play(FEEL.crash); effects.burst(f.x, f.y, f.vx); rocket.feel('dizzy')
       if (!calm) this.jolt = 1
       this.wreck = { x: f.x, y: f.y, vx: f.vx * 0.5 - Math.sign(f.vx || 1) * 1.5, vy: Math.min(9, 5 + Math.abs(f.vy) * 0.4), turn: -f.lean, spin: (f.vx < 0 ? 1 : -1) * (4 + Math.random() * 3), floor: this.under(f.x, f.y) }
       this.keep(); this.set('crashed')
@@ -415,6 +418,8 @@ export class Game {
     this.ui.land.style.translate = `${((nose.x + 1) / 2 * stage.width).toFixed(1)}px ${((1 - nose.y) / 2 * stage.height - 32).toFixed(1)}px`
     const hint = this.state !== 'playing' || !run.pad || run.landings ? '' : this.app.classList.contains('touch') ? 'Hold right to burn, left to nudge' : 'Hold ↑ to burn, ← or → to nudge'
     this.write('hint', hint)
+    // Up high, the engine is felt until it has lost half its power.
+    this.haptics.loop(power > 0.5 ? (f.nudging ? FEEL.both : FEEL.burn) : f.nudging ? FEEL.nudge : undefined)
     this.sound?.hum({ burn: f.burning, breath: f.breath, side: f.nudging, wind: dead ? 0 : run.world.gale(f.x) * 0.8, speed: dead ? 0 : Math.hypot(f.vx, f.vy), low: !dead && !run.pad && f.fuel > 0 && f.fuel < TUNE.tank * 0.25 })
   }
   private mood = ''
@@ -436,7 +441,7 @@ export class Game {
 
   dispose() {
     cancelAnimationFrame(this.frame); this.controller.abort(); this.input.dispose(); this.watch.disconnect(); this.stats?.remove()
-    this.land?.dispose(); this.stage.dispose(); this.sound?.setActive(false)
+    this.land?.dispose(); this.stage.dispose(); this.haptics.stop(); this.sound?.setActive(false)
   }
 }
 const SPOT = new Vector3()

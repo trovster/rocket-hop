@@ -9,6 +9,8 @@ export const TUNE = {
   /** How fast the rocket settles to the speed of the air. */
   air: 0.25,
   climb: 10,
+  /** Out of fuel, it topples: how fast that starts, in radians a second, and how fast it builds. */
+  topple: [0.1, 2] as const,
   tank: 8, nudgeCost: 0.3,
   /** The engine starts to fade at the first height and is dead at the second. */
   thin: [40, 55] as const,
@@ -42,7 +44,12 @@ export class Flight {
   step(controls: Controls, air: Air) {
     const up = controls.up && this.fuel > 0 ? 1 : 0, side = this.fuel > 0 ? Math.sign(controls.side) : 0
     this.fuel = Math.max(0, this.fuel - (up + Math.abs(side) * TUNE.nudgeCost) * STEP)
-    this.lean += (side * TUNE.lean - this.lean) * (1 - Math.exp(-STEP / TUNE.leanTime))
+    if (this.fuel > 0) this.lean += (side * TUNE.lean - this.lean) * (1 - Math.exp(-STEP / TUNE.leanTime))
+    else {
+      // It tips the way it's going, slowly enough at first to still land, until it points straight down.
+      const way = Math.sign(this.lean + this.vx * 0.1) || 1, [start, build] = TUNE.topple
+      this.lean = Math.max(-Math.PI, Math.min(Math.PI, this.lean + way * (start + build * Math.sin(Math.abs(this.lean))) * STEP))
+    }
     const thrust = up * TUNE.burn * this.breath
     this.vx += (thrust * Math.sin(this.lean) + side * TUNE.nudge - TUNE.air * (this.vx - air.wind(this.x, this.y))) * STEP
     this.vy += (thrust * Math.cos(this.lean) - air.gravity - TUNE.air * this.vy) * STEP

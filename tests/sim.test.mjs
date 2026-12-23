@@ -94,6 +94,27 @@ describe('flight', () => {
     f.step({ up: true, side: 1 }, calm)
     assert.equal(f.burning, 0); assert.equal(f.nudging, 0); assert.ok(f.vy < 0)
   })
+  test('out of fuel, it tips the way it is going: upright enough to land at first, then into a nose dive', () => {
+    for (const vx of [3, -3]) {
+      const f = new Flight(); Object.assign(f, { fuel: 0, y: 60, vx })
+      const after = seconds => { for (let i = 0; i < seconds * 60; i++) f.step(still, calm); return f.lean * Math.sign(vx) }
+      const early = after(0.5), late = after(3)
+      assert.ok(early > 0 && early < TUNE.safe.lean, `${early} after half a second`)
+      assert.ok(late > 2.8 && late <= Math.PI, `${late} after three more`)
+      f.fuel = 2
+      assert.ok(Math.abs(after(1.5)) < 0.01, 'more fuel rights it')
+    }
+  })
+  test('a nose dive ends as out of fuel, even onto a pad', () => {
+    for (const x of [0, 16]) {
+      const run = new Run(planet('earth'), 1)
+      run.step({ up: true, side: 0 })
+      Object.assign(run.flight, { x, y: 35, vx: 0, vy: 0, fuel: 0 })
+      while (!run.end) run.step(still)
+      assert.equal(run.end, 'fuel')
+      assert.ok(Math.abs(run.flight.lean) > 2.5, `${run.flight.lean}`)
+    }
+  })
 })
 
 describe('world', () => {

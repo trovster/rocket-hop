@@ -101,6 +101,8 @@ export class Run {
     this.tell({ type: 'land', pad, bullseye: bullseye && fresh, fresh, speed })
   }
   private crash(end: End, y = this.flight.y) {
+    // However it hits, toppling over with an empty tank is about the fuel.
+    if (this.flight.fuel <= 0 && Math.abs(this.flight.lean) > TUNE.safe.lean) end = 'fuel'
     this.flight.y = y
     this.flight.burning = this.flight.nudging = 0
     this.end = end

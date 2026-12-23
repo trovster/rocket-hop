@@ -299,7 +299,7 @@ export class Game {
       sound?.crash(); effects.burst(f.x, f.y, f.vx); rocket.feel('dizzy')
       navigator.vibrate?.(60)
       if (!calm) this.jolt = 1
-      this.wreck = { x: f.x, y: f.y, vx: f.vx * 0.5 - Math.sign(f.vx || 1) * 1.5, vy: Math.min(9, 5 + Math.abs(f.vy) * 0.4), turn: f.lean, spin: (f.vx < 0 ? 1 : -1) * (4 + Math.random() * 3), floor: this.under(f.x, f.y) }
+      this.wreck = { x: f.x, y: f.y, vx: f.vx * 0.5 - Math.sign(f.vx || 1) * 1.5, vy: Math.min(9, 5 + Math.abs(f.vy) * 0.4), turn: -f.lean, spin: (f.vx < 0 ? 1 : -1) * (4 + Math.random() * 3), floor: this.under(f.x, f.y) }
       this.keep(); this.set('crashed')
     }
   }

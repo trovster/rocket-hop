@@ -4,6 +4,10 @@
 
 > **Burn. Drift. Land. Repeat.**
 
+[![Play Rocket Hop: A Little Lander Journey](play-the-game.svg)](https://rocket-hop.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/rocket-hop/)
+
 A cosy lander game, built with three.js. Hop a small knitted rocket from pad to pad across a world made of felt, wool and cotton reels. Every landing fills the tank, every hop is a little harder than the last, and the journey never ends in either direction.
 
 Choose a planet before you take off, and stay on it until you crash:

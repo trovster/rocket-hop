@@ -6,7 +6,7 @@
 
 [![Play Rocket Hop: A Little Lander Journey](play-the-game.svg)](https://rocket-hop.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/rocket-hop/)
+[Find out more](https://games.trovster.com/sewniverse/rocket-hop/)
 
 A cosy lander game, built with three.js. Hop a small knitted rocket from pad to pad across a world made of felt, wool and cotton reels. Every landing fills the tank, every hop is a little harder than the last, and the journey never ends in either direction.
 
